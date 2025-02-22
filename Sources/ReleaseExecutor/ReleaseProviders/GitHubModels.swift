@@ -7,26 +7,83 @@
 
 import Foundation
 
+/// A user on GitHub.
 public struct GitHubUser: Codable, Sendable {
+    /// The login of the user.
     public let login: String
+
+    /// The ID of the user.
     public let id: Int
+
+    /// The node ID of the user.
     public let nodeID: String
+
+    /// The URL for the user's avatar.
     public let avatarURL: URL
+
+    /// The gravatar ID of the user.
     public let gravatarID: String
+
+    /// The URL for the user's profile.
     public let url: URL
+
+    /// The URL for the user's profile on GitHub.
     public let htmlURL: URL
+
+    /// The URL for the user's followers.
     public let followersURL: URL
+
+    /// The URL for the user's following.
     public let followingURL: String
+
+    /// The URL for the user's gists.
     public let gistsURL: String
+
+    /// The URL for the user's starred items.
     public let starredURL: String
+
+    /// The URL for the user's subscriptions.
     public let subscriptionsURL: URL
+
+    /// The URL for the user's organizations.
     public let organizationsURL: URL
+
+    /// The URL for the user's repositories.
     public let reposURL: URL
+
+    /// The URL for the user's events.
     public let eventsURL: String
+
+    /// The URL for the user's received events.
     public let receivedEventsURL: URL
+
+    /// The type of the user.
     public let type: String
+
+    /// Indicates whether the user is a site administrator.
     public let siteAdmin: Bool
 
+    /// Creates a new instance of `GitHubUser`.
+    ///
+    /// - Parameters:
+    ///   - login: The login of the user.
+    ///   - id: The ID of the user.
+    ///   - nodeID: The node ID of the user.
+    ///   - avatarURL: The URL for the user's avatar.
+    ///   - gravatarID: The gravatar ID of the user.
+    ///   - url: The URL for the user's profile.
+    ///   - htmlURL: The URL for the user's profile on GitHub.
+    ///   - followersURL: The URL for the user's followers.
+    ///   - followingURL: The URL for the user's following.
+    ///   - gistsURL: The URL for the user's gists.
+    ///   - starredURL: The URL for the user's starred items.
+    ///   - subscriptionsURL: The URL for the user's subscriptions.
+    ///   - organizationsURL: The URL for the user's organizations.
+    ///   - reposURL: The URL for the user's repositories.
+    ///   - eventsURL: The URL for the user's events.
+    ///   - receivedEventsURL: The URL for the user's received events.
+    ///   - type: The type of the user.
+    ///   - siteAdmin: Indicates whether the user is a site administrator.
     public init(
         login: String,
         id: Int,
@@ -89,23 +146,66 @@ public struct GitHubUser: Codable, Sendable {
     }
 }
 
+/// A GitHub release.
 public struct GitHubRelease: Codable {
 
+    /// An asset associated with a GitHub release.
     public struct Asset: Codable, Sendable {
+        /// The URL for the asset.
         public let url: URL
+
+        /// The ID of the asset.
         public let id: Int
+
+        /// The node ID of the asset.
         public let nodeID: String
+
+        /// The name of the asset.
         public let name: String
+
+        /// The label of the asset.
         public let label: String
+
+        /// The user who uploaded the asset.
         public let uploader: GitHubUser
+
+        /// The content type of the asset.
         public let contentType: String
+
+        /// The state of the asset.
         public let state: String
+
+        /// The size of the asset.
         public let size: Int
+
+        /// The number of times the asset has been downloaded.
         public let downloadCount: Int
+
+        /// The date the asset was created.
         public let createdAt: Date
+
+        /// The date the asset was updated.
         public let updatedAt: Date
+
+        /// The URL for downloading the asset in the browser.
         public let browserDownloadURL: URL
 
+        /// Creates a new instance of `Asset`.
+        ///
+        /// - Parameters:
+        ///   - url: The URL for the asset.
+        ///   - id: The ID of the asset.
+        ///   - nodeID: The node ID of the asset.
+        ///   - name: The name of the asset.
+        ///   - label: The label of the asset.
+        ///   - uploader: The user who uploaded the asset.
+        ///   - contentType: The content type of the asset.
+        ///   - state: The state of the asset.
+        ///   - size: The size of the asset.
+        ///   - downloadCount: The number of times the asset has been downloaded.
+        ///   - createdAt: The date the asset was created.
+        ///   - updatedAt: The date the asset was updated.
+        ///   - browserDownloadURL: The URL for downloading the asset in the browser.
         public init(
             url: URL,
             id: Int,
@@ -153,25 +253,81 @@ public struct GitHubRelease: Codable {
         }
     }
 
+    /// The URL for the release.
     public let url: URL
+
+    /// The URL for the release's assets.
     public let assetsURL: URL
+
+    /// The URL for uploading assets to the release.
     public let uploadURL: String
+
+    /// The URL for the release on GitHub.
     public let htmlURL: URL
+
+    /// The ID of the release.
     public let id: Int
+
+    /// The user who created the release.
     public let author: GitHubUser
+
+    /// The node ID of the release.
     public let nodeID: String
+
+    /// The name of the tag.
     public let tagName: String
+
+    /// Specifies the commitish value that determines where the Git tag is created from.
     public let targetCommitish: String
+
+    /// The name of the release.
     public let name: String
+
+    /// Indicates whether the release is a draft.
     public let draft: Bool
+
+    /// Indicates whether the release is a prerelease.
     public let prerelease: Bool
+
+    /// The date the release was created.
     public let createdAt: Date
+
+    /// The date the release was published.
     public let publishedAt: Date
+
+    /// The assets associated with the release.
     public let assets: [Asset]
+
+    /// The URL for the release's tarball.
     public let tarballURL: URL
+
+    /// The URL for the release's zipball.
     public let zipballURL: URL
+
+    /// The body of the release.
     public let body: String
 
+    /// Creates a new instance of `GitHubRelease`.
+    ///
+    /// - Parameters:
+    ///   - url: The URL for the release.
+    ///   - assetsURL: The URL for the release's assets.
+    ///   - uploadURL: The URL for uploading assets to the release.
+    ///   - htmlURL: The URL for the release on GitHub.
+    ///   - id: The ID of the release.
+    ///   - author: The user who created the release.
+    ///   - nodeID: The node ID of the release.
+    ///   - tagName: The name of the tag.
+    ///   - targetCommitish: Specifies the commitish value that determines where the Git tag is created from.
+    ///   - name: The name of the release.
+    ///   - draft: Indicates whether the release is a draft.
+    ///   - prerelease: Indicates whether the release is a prerelease.
+    ///   - createdAt: The date the release was created.
+    ///   - publishedAt: The date the release was published.
+    ///   - assets: The assets associated with the release.
+    ///   - tarballURL: The URL for the release's tarball.
+    ///   - zipballURL: The URL for the release's zipball.
+    ///   - body: The body of the release.
     public init(
         url: URL,
         assetsURL: URL,
@@ -238,6 +394,9 @@ public struct GitHubRelease: Codable {
 
 extension Array where Element == GitHubRelease {
     func release(_ version: String) -> GitHubRelease? {
+        // TODO: throw error if there are multiple matches(?)
+        // filter { $0.tagName == version || $0.tagName == "v\(version)" }.first
+        // TODO: simply try `contains`?
         first { $0.tagName == version || $0.tagName == "v\(version)" }
     }
 }

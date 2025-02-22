@@ -12,6 +12,7 @@ import NIOCore
 import NIOFoundationCompat
 import TSCBasic
 
+/// A `ReleaseProvider` that retrieves release information from GitHub.
 public struct GitHub: ReleaseProvider, Sendable {
     let logger: Logger
     let networking: Networking
@@ -20,6 +21,13 @@ public struct GitHub: ReleaseProvider, Sendable {
 
     static var userAgent: String { "Release-Executor/\(Version.number)" }
 
+    /// Create a new instance of `GitHub`.
+    ///
+    /// - Parameters:
+    ///   - logger: The logger to use for logging.
+    ///   - networking: The networking client to use for making requests.
+    ///   - owner: The owner of the repository.
+    ///   - repo: The name of the repository.
     public init(
         logger: Logger,
         networking: Networking,
@@ -32,10 +40,19 @@ public struct GitHub: ReleaseProvider, Sendable {
         self.repo = repo
     }
 
+    /// Returns the tag name of the latest release.
+    ///
+    /// - Returns: The tag name of the latest release.
     public func latest() async throws -> String {
         try await latestRelease().tagName
     }
 
+    /// Returns the release asset for the specified platform and version.
+    ///
+    /// - Parameters:
+    ///   - platform: The platform for which to retrieve the asset.
+    ///   - version: The version of the release.
+    /// - Returns: The release asset.
     public func asset(_ platform: Platform, version: ReleaseVersion) async throws -> ReleaseAsset {
         let matchingRelease: GitHubRelease
         switch version {
@@ -62,6 +79,12 @@ public struct GitHub: ReleaseProvider, Sendable {
 }
 
 public extension GitHub {
+    /// Returns a live implementation of `GitHub`.
+    ///
+    /// - Parameters:
+    ///   - owner: The owner of the repository.
+    ///   - repo: The name of the repository.
+    /// - Returns: A live implementation of `GitHub`.
     static func live(owner: String, repo: String) -> Self {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601

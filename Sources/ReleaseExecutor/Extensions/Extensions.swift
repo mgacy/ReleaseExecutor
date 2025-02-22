@@ -64,6 +64,19 @@ public extension Optional {
     }
 }
 
+public extension StringProtocol {
+    /// Returns `true` if `other` is non-empty, and contained within `self` by case-insensitive,
+    /// non-literal search. Otherwise, returns `false`.
+    func caseInsensitiveContains<T: StringProtocol>(_ other: T) -> Bool {
+        let compareString = other
+            .lowercased()
+            .trimmingCharacters(in: .whitespaces)
+
+        return lowercased()
+            .contains(compareString)
+    }
+}
+
 extension String: @retroactive Error {}
 extension String: @retroactive LocalizedError {
     public var errorDescription: String? { self }

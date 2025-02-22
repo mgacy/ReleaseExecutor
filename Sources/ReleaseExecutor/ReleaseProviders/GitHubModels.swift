@@ -403,7 +403,10 @@ extension Array where Element == GitHubRelease {
 
 extension Array where Element == GitHubRelease.Asset {
     func platform(_ platform: Platform) throws -> GitHubRelease.Asset? {
-        let matches = filter { $0.name.contains("-" + platform.os.rawValue) && $0.name.contains(platform.architecture.rawValue) }
+        let matches = filter {
+            $0.name.caseInsensitiveContains("-" + platform.os.rawValue)
+            && $0.name.caseInsensitiveContains(platform.architecture.rawValue)
+        }
         if matches.count > 1 {
             let candidates = matches.map { $0.name }
             throw "Found multiple binary candidates: \(candidates)"

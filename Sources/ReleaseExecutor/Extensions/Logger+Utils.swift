@@ -10,4 +10,5 @@ import Logging
 
 extension Logger {
     static let downloader = Logger(label: "com.mgacy.Downloader")
+    static let executor = Logger(label: "com.mgacy.Executor")
 }

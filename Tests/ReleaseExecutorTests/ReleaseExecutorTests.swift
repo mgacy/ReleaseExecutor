@@ -31,7 +31,7 @@ final class EntryPointIntegrationTests {
     @Test("EntryPoint downloads and executes GitHub release")
     func gitHubEntryPoint() async throws {
         let releaseProvider = GitHub.live(owner: owner, repo: repo)
-        let executor = Executor()
+        let executor = Executor.live
         let executableName = "turndown"
         let version = ReleaseVersion.latest
         let cacheDirectory = tempDirectory.appending(component: "ReleaseExecutorTests")
@@ -88,7 +88,7 @@ final class EntryPointIntegrationTests {
     @Test("EntryPoint uses cache on subsequent runs")
     func gitHubEntryPointCacheHit() async throws {
         let releaseProvider = GitHub.live(owner: owner, repo: repo)
-        let executor = Executor()
+        let executor = Executor.live
         let executableName = "turndown"
         let version = ReleaseVersion.latest
         let cacheDirectory = tempDirectory.appending(component: "ReleaseExecutorCacheTest")

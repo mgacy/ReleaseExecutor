@@ -14,7 +14,7 @@ import TSCBasic
 struct EntryPoint {
     let releaseProvider: any ReleaseProvider
     let download: (URL, AbsolutePath) async throws -> Void
-    let executor: Executing
+    let executor: Executor
     let executableName: String
     let version: ReleaseVersion
     let cacheDirectory: AbsolutePath
@@ -35,7 +35,7 @@ struct EntryPoint {
     ///   - logger: Logger for structured logging.
     init<T: ReleaseProvider>(
         releaseProvider: T,
-        executor: Executing,
+        executor: Executor,
         executableName: String,
         version: ReleaseVersion,
         cacheDirectory: AbsolutePath,

@@ -111,13 +111,15 @@ public extension EntryPoint {
     ///   - repo: The repository name.
     ///   - executableName: The name of the executable to run.
     ///   - version: The version of the executable to run.
+    ///   - cacheDirectory: The cache directory path.
+    ///   - executor: The executor to use for running the executable.
     /// - Returns: A configured `EntryPoint` instance.
     static func gitHub(
         owner: String,
         repo: String,
         executableName: String,
-        cacheDirectory: AbsolutePath,
         version: ReleaseVersion = .latest,
+        cacheDirectory: AbsolutePath,
         executor: Executor = .live,
     ) -> Self {
         let logger = Logger.entryPoint

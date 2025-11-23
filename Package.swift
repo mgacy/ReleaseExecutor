@@ -9,7 +9,7 @@ let package = Package(
         .macOS(.v13)
     ],
     products: [
-        .library(name: "ReleaseExecutor", targets: ["ReleaseExecutor"]),
+        .library(name: "ReleaseExecutor", targets: ["ReleaseExecutor"])
     ],
     dependencies: [
         .package(url: "https://github.com/apple/swift-log.git", from: "1.5.3"),
@@ -30,6 +30,6 @@ let package = Package(
         .testTarget(
             name: "ReleaseExecutorTests",
             dependencies: ["ReleaseExecutor"]
-        ),
+        )
     ]
 )

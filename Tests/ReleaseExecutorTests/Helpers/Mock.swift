@@ -8,7 +8,7 @@
 import Foundation
 import ReleaseExecutor
 
-struct Mock {
+enum Mock {
     static var githubReleases: [GitHubRelease] {
         decode([GitHubRelease].self, from: githHubReleasesJSON)
     }
@@ -40,6 +40,7 @@ struct Mock {
     }
 }
 
+// swiftlint:disable file_length
 private extension Mock {
     static let decoder: JSONDecoder = {
         let decoder = JSONDecoder()
@@ -961,3 +962,4 @@ private extension Mock {
         }
         """
 }
+// swiftlint:enable file_length

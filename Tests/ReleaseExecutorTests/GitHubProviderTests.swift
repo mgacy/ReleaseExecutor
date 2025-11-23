@@ -153,6 +153,7 @@ struct GitHubProviderTests {
     func releaseSearchesMultiplePagesUntilFound() async throws {
         actor PageTracker {
             var pagesRequested: [Int] = []
+
             func append(_ page: Int) { pagesRequested.append(page) }
             func getPages() -> [Int] { pagesRequested }
         }
@@ -204,6 +205,7 @@ struct GitHubProviderTests {
     func releaseStopsPaginationAtEmptyPage() async throws {
         actor PageTracker {
             var pagesRequested: [Int] = []
+
             func append(_ page: Int) { pagesRequested.append(page) }
             func getPages() -> [Int] { pagesRequested }
         }

@@ -87,6 +87,7 @@ final class EntryPointIntegrationTests {
 
     @Test("EntryPoint uses cache on subsequent runs")
     func gitHubEntryPointCacheHit() async throws {
+        // swiftlint:disable:previous function_body_length
         let releaseProvider = GitHub.live(owner: owner, repo: repo)
         let executor = Executor.live
         let executableName = "turndown"

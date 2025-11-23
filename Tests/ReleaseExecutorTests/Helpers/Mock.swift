@@ -16,6 +16,28 @@ struct Mock {
     static var latestGitHubRelease: GitHubRelease {
         decode(GitHubRelease.self, from: latestGitHubReleaseJSON)
     }
+
+    // MARK: - Edge Case Fixtures
+
+    /// Release with no assets (edge case)
+    static var gitHubReleaseWithNoAssets: GitHubRelease {
+        decode(GitHubRelease.self, from: releaseWithNoAssetsJSON)
+    }
+
+    /// Release with version tag that includes "v" prefix
+    static var gitHubReleaseWithVPrefix: GitHubRelease {
+        decode(GitHubRelease.self, from: releaseWithVPrefixJSON)
+    }
+
+    /// Release with multiple assets matching the same platform (should return first match)
+    static var gitHubReleaseWithDuplicateAssets: GitHubRelease {
+        decode(GitHubRelease.self, from: releaseWithDuplicateAssetsJSON)
+    }
+
+    /// Windows x64 release for cross-platform testing
+    static var gitHubWindowsRelease: GitHubRelease {
+        decode(GitHubRelease.self, from: windowsReleaseJSON)
+    }
 }
 
 private extension Mock {
@@ -619,6 +641,323 @@ private extension Mock {
           "tarball_url": "https://api.github.com/repos/mgacy/TurndownCLI/tarball/0.3.0",
           "zipball_url": "https://api.github.com/repos/mgacy/TurndownCLI/zipball/0.3.0",
           "body": ""
+        }
+        """
+
+    // MARK: - Edge Case JSON Fixtures
+
+    static let releaseWithNoAssetsJSON = """
+        {
+          "url": "https://api.github.com/repos/test/repo/releases/1",
+          "assets_url": "https://api.github.com/repos/test/repo/releases/1/assets",
+          "upload_url": "https://uploads.github.com/repos/test/repo/releases/1/assets{?name,label}",
+          "html_url": "https://github.com/test/repo/releases/tag/1.0.0",
+          "id": 1,
+          "author": {
+            "login": "test-user",
+            "id": 1,
+            "node_id": "MDQ6VXNlcjE=",
+            "avatar_url": "https://avatars.githubusercontent.com/u/1?v=4",
+            "gravatar_id": "",
+            "url": "https://api.github.com/users/test-user",
+            "html_url": "https://github.com/test-user",
+            "followers_url": "https://api.github.com/users/test-user/followers",
+            "following_url": "https://api.github.com/users/test-user/following{/other_user}",
+            "gists_url": "https://api.github.com/users/test-user/gists{/gist_id}",
+            "starred_url": "https://api.github.com/users/test-user/starred{/owner}{/repo}",
+            "subscriptions_url": "https://api.github.com/users/test-user/subscriptions",
+            "organizations_url": "https://api.github.com/users/test-user/orgs",
+            "repos_url": "https://api.github.com/users/test-user/repos",
+            "events_url": "https://api.github.com/users/test-user/events{/privacy}",
+            "received_events_url": "https://api.github.com/users/test-user/received_events",
+            "type": "User",
+            "user_view_type": "public",
+            "site_admin": false
+          },
+          "node_id": "RE_kwDOTest1",
+          "tag_name": "1.0.0",
+          "target_commitish": "main",
+          "name": "1.0.0",
+          "draft": false,
+          "prerelease": false,
+          "created_at": "2025-11-22T20:00:00Z",
+          "published_at": "2025-11-22T20:00:00Z",
+          "assets": [],
+          "tarball_url": "https://api.github.com/repos/test/repo/tarball/1.0.0",
+          "zipball_url": "https://api.github.com/repos/test/repo/zipball/1.0.0",
+          "body": "Release with no binary assets"
+        }
+        """
+
+    static let releaseWithVPrefixJSON = """
+        {
+          "url": "https://api.github.com/repos/test/repo/releases/2",
+          "assets_url": "https://api.github.com/repos/test/repo/releases/2/assets",
+          "upload_url": "https://uploads.github.com/repos/test/repo/releases/2/assets{?name,label}",
+          "html_url": "https://github.com/test/repo/releases/tag/v2.0.0",
+          "id": 2,
+          "author": {
+            "login": "test-user",
+            "id": 1,
+            "node_id": "MDQ6VXNlcjE=",
+            "avatar_url": "https://avatars.githubusercontent.com/u/1?v=4",
+            "gravatar_id": "",
+            "url": "https://api.github.com/users/test-user",
+            "html_url": "https://github.com/test-user",
+            "followers_url": "https://api.github.com/users/test-user/followers",
+            "following_url": "https://api.github.com/users/test-user/following{/other_user}",
+            "gists_url": "https://api.github.com/users/test-user/gists{/gist_id}",
+            "starred_url": "https://api.github.com/users/test-user/starred{/owner}{/repo}",
+            "subscriptions_url": "https://api.github.com/users/test-user/subscriptions",
+            "organizations_url": "https://api.github.com/users/test-user/orgs",
+            "repos_url": "https://api.github.com/users/test-user/repos",
+            "events_url": "https://api.github.com/users/test-user/events{/privacy}",
+            "received_events_url": "https://api.github.com/users/test-user/received_events",
+            "type": "User",
+            "user_view_type": "public",
+            "site_admin": false
+          },
+          "node_id": "RE_kwDOTest2",
+          "tag_name": "v2.0.0",
+          "target_commitish": "main",
+          "name": "v2.0.0",
+          "draft": false,
+          "prerelease": false,
+          "created_at": "2025-11-22T21:00:00Z",
+          "published_at": "2025-11-22T21:00:00Z",
+          "assets": [
+            {
+              "url": "https://api.github.com/repos/test/repo/releases/assets/100",
+              "id": 100,
+              "node_id": "RA_kwDOTest100",
+              "name": "app-macos-arm64",
+              "label": "",
+              "uploader": {
+                "login": "test-user",
+                "id": 1,
+                "node_id": "MDQ6VXNlcjE=",
+                "avatar_url": "https://avatars.githubusercontent.com/u/1?v=4",
+                "gravatar_id": "",
+                "url": "https://api.github.com/users/test-user",
+                "html_url": "https://github.com/test-user",
+                "followers_url": "https://api.github.com/users/test-user/followers",
+                "following_url": "https://api.github.com/users/test-user/following{/other_user}",
+                "gists_url": "https://api.github.com/users/test-user/gists{/gist_id}",
+                "starred_url": "https://api.github.com/users/test-user/starred{/owner}{/repo}",
+                "subscriptions_url": "https://api.github.com/users/test-user/subscriptions",
+                "organizations_url": "https://api.github.com/users/test-user/orgs",
+                "repos_url": "https://api.github.com/users/test-user/repos",
+                "events_url": "https://api.github.com/users/test-user/events{/privacy}",
+                "received_events_url": "https://api.github.com/users/test-user/received_events",
+                "type": "User",
+                "user_view_type": "public",
+                "site_admin": false
+              },
+              "content_type": "application/octet-stream",
+              "state": "uploaded",
+              "size": 1000000,
+              "download_count": 0,
+              "created_at": "2025-11-22T21:00:00Z",
+              "updated_at": "2025-11-22T21:00:00Z",
+              "browser_download_url": "https://github.com/test/repo/releases/download/v2.0.0/app-macos-arm64"
+            }
+          ],
+          "tarball_url": "https://api.github.com/repos/test/repo/tarball/v2.0.0",
+          "zipball_url": "https://api.github.com/repos/test/repo/zipball/v2.0.0",
+          "body": "Release with v prefix in version tag"
+        }
+        """
+
+    static let releaseWithDuplicateAssetsJSON = """
+        {
+          "url": "https://api.github.com/repos/test/repo/releases/3",
+          "assets_url": "https://api.github.com/repos/test/repo/releases/3/assets",
+          "upload_url": "https://uploads.github.com/repos/test/repo/releases/3/assets{?name,label}",
+          "html_url": "https://github.com/test/repo/releases/tag/3.0.0",
+          "id": 3,
+          "author": {
+            "login": "test-user",
+            "id": 1,
+            "node_id": "MDQ6VXNlcjE=",
+            "avatar_url": "https://avatars.githubusercontent.com/u/1?v=4",
+            "gravatar_id": "",
+            "url": "https://api.github.com/users/test-user",
+            "html_url": "https://github.com/test-user",
+            "followers_url": "https://api.github.com/users/test-user/followers",
+            "following_url": "https://api.github.com/users/test-user/following{/other_user}",
+            "gists_url": "https://api.github.com/users/test-user/gists{/gist_id}",
+            "starred_url": "https://api.github.com/users/test-user/starred{/owner}{/repo}",
+            "subscriptions_url": "https://api.github.com/users/test-user/subscriptions",
+            "organizations_url": "https://api.github.com/users/test-user/orgs",
+            "repos_url": "https://api.github.com/users/test-user/repos",
+            "events_url": "https://api.github.com/users/test-user/events{/privacy}",
+            "received_events_url": "https://api.github.com/users/test-user/received_events",
+            "type": "User",
+            "user_view_type": "public",
+            "site_admin": false
+          },
+          "node_id": "RE_kwDOTest3",
+          "tag_name": "3.0.0",
+          "target_commitish": "main",
+          "name": "3.0.0",
+          "draft": false,
+          "prerelease": false,
+          "created_at": "2025-11-22T22:00:00Z",
+          "published_at": "2025-11-22T22:00:00Z",
+          "assets": [
+            {
+              "url": "https://api.github.com/repos/test/repo/releases/assets/200",
+              "id": 200,
+              "node_id": "RA_kwDOTest200",
+              "name": "app-macos-arm64",
+              "label": "",
+              "uploader": {
+                "login": "test-user",
+                "id": 1,
+                "node_id": "MDQ6VXNlcjE=",
+                "avatar_url": "https://avatars.githubusercontent.com/u/1?v=4",
+                "gravatar_id": "",
+                "url": "https://api.github.com/users/test-user",
+                "html_url": "https://github.com/test-user",
+                "followers_url": "https://api.github.com/users/test-user/followers",
+                "following_url": "https://api.github.com/users/test-user/following{/other_user}",
+                "gists_url": "https://api.github.com/users/test-user/gists{/gist_id}",
+                "starred_url": "https://api.github.com/users/test-user/starred{/owner}{/repo}",
+                "subscriptions_url": "https://api.github.com/users/test-user/subscriptions",
+                "organizations_url": "https://api.github.com/users/test-user/orgs",
+                "repos_url": "https://api.github.com/users/test-user/repos",
+                "events_url": "https://api.github.com/users/test-user/events{/privacy}",
+                "received_events_url": "https://api.github.com/users/test-user/received_events",
+                "type": "User",
+                "user_view_type": "public",
+                "site_admin": false
+              },
+              "content_type": "application/octet-stream",
+              "state": "uploaded",
+              "size": 1000000,
+              "download_count": 0,
+              "created_at": "2025-11-22T22:00:00Z",
+              "updated_at": "2025-11-22T22:00:00Z",
+              "browser_download_url": "https://github.com/test/repo/releases/download/3.0.0/app-macos-arm64"
+            },
+            {
+              "url": "https://api.github.com/repos/test/repo/releases/assets/201",
+              "id": 201,
+              "node_id": "RA_kwDOTest201",
+              "name": "app-alternate-macos-arm64",
+              "label": "",
+              "uploader": {
+                "login": "test-user",
+                "id": 1,
+                "node_id": "MDQ6VXNlcjE=",
+                "avatar_url": "https://avatars.githubusercontent.com/u/1?v=4",
+                "gravatar_id": "",
+                "url": "https://api.github.com/users/test-user",
+                "html_url": "https://github.com/test-user",
+                "followers_url": "https://api.github.com/users/test-user/followers",
+                "following_url": "https://api.github.com/users/test-user/following{/other_user}",
+                "gists_url": "https://api.github.com/users/test-user/gists{/gist_id}",
+                "starred_url": "https://api.github.com/users/test-user/starred{/owner}{/repo}",
+                "subscriptions_url": "https://api.github.com/users/test-user/subscriptions",
+                "organizations_url": "https://api.github.com/users/test-user/orgs",
+                "repos_url": "https://api.github.com/users/test-user/repos",
+                "events_url": "https://api.github.com/users/test-user/events{/privacy}",
+                "received_events_url": "https://api.github.com/users/test-user/received_events",
+                "type": "User",
+                "user_view_type": "public",
+                "site_admin": false
+              },
+              "content_type": "application/octet-stream",
+              "state": "uploaded",
+              "size": 1000000,
+              "download_count": 0,
+              "created_at": "2025-11-22T22:00:00Z",
+              "updated_at": "2025-11-22T22:00:00Z",
+              "browser_download_url": "https://github.com/test/repo/releases/download/3.0.0/app-alternate-macos-arm64"
+            }
+          ],
+          "tarball_url": "https://api.github.com/repos/test/repo/tarball/3.0.0",
+          "zipball_url": "https://api.github.com/repos/test/repo/zipball/3.0.0",
+          "body": "Release with multiple assets matching same platform"
+        }
+        """
+
+    static let windowsReleaseJSON = """
+        {
+          "url": "https://api.github.com/repos/test/repo/releases/4",
+          "assets_url": "https://api.github.com/repos/test/repo/releases/4/assets",
+          "upload_url": "https://uploads.github.com/repos/test/repo/releases/4/assets{?name,label}",
+          "html_url": "https://github.com/test/repo/releases/tag/4.0.0",
+          "id": 4,
+          "author": {
+            "login": "test-user",
+            "id": 1,
+            "node_id": "MDQ6VXNlcjE=",
+            "avatar_url": "https://avatars.githubusercontent.com/u/1?v=4",
+            "gravatar_id": "",
+            "url": "https://api.github.com/users/test-user",
+            "html_url": "https://github.com/test-user",
+            "followers_url": "https://api.github.com/users/test-user/followers",
+            "following_url": "https://api.github.com/users/test-user/following{/other_user}",
+            "gists_url": "https://api.github.com/users/test-user/gists{/gist_id}",
+            "starred_url": "https://api.github.com/users/test-user/starred{/owner}{/repo}",
+            "subscriptions_url": "https://api.github.com/users/test-user/subscriptions",
+            "organizations_url": "https://api.github.com/users/test-user/orgs",
+            "repos_url": "https://api.github.com/users/test-user/repos",
+            "events_url": "https://api.github.com/users/test-user/events{/privacy}",
+            "received_events_url": "https://api.github.com/users/test-user/received_events",
+            "type": "User",
+            "user_view_type": "public",
+            "site_admin": false
+          },
+          "node_id": "RE_kwDOTest4",
+          "tag_name": "4.0.0",
+          "target_commitish": "main",
+          "name": "4.0.0",
+          "draft": false,
+          "prerelease": false,
+          "created_at": "2025-11-22T23:00:00Z",
+          "published_at": "2025-11-22T23:00:00Z",
+          "assets": [
+            {
+              "url": "https://api.github.com/repos/test/repo/releases/assets/300",
+              "id": 300,
+              "node_id": "RA_kwDOTest300",
+              "name": "app-windows-x64.exe",
+              "label": "",
+              "uploader": {
+                "login": "test-user",
+                "id": 1,
+                "node_id": "MDQ6VXNlcjE=",
+                "avatar_url": "https://avatars.githubusercontent.com/u/1?v=4",
+                "gravatar_id": "",
+                "url": "https://api.github.com/users/test-user",
+                "html_url": "https://github.com/test-user",
+                "followers_url": "https://api.github.com/users/test-user/followers",
+                "following_url": "https://api.github.com/users/test-user/following{/other_user}",
+                "gists_url": "https://api.github.com/users/test-user/gists{/gist_id}",
+                "starred_url": "https://api.github.com/users/test-user/starred{/owner}{/repo}",
+                "subscriptions_url": "https://api.github.com/users/test-user/subscriptions",
+                "organizations_url": "https://api.github.com/users/test-user/orgs",
+                "repos_url": "https://api.github.com/users/test-user/repos",
+                "events_url": "https://api.github.com/users/test-user/events{/privacy}",
+                "received_events_url": "https://api.github.com/users/test-user/received_events",
+                "type": "User",
+                "user_view_type": "public",
+                "site_admin": false
+              },
+              "content_type": "application/octet-stream",
+              "state": "uploaded",
+              "size": 1000000,
+              "download_count": 0,
+              "created_at": "2025-11-22T23:00:00Z",
+              "updated_at": "2025-11-22T23:00:00Z",
+              "browser_download_url": "https://github.com/test/repo/releases/download/4.0.0/app-windows-x64.exe"
+            }
+          ],
+          "tarball_url": "https://api.github.com/repos/test/repo/tarball/4.0.0",
+          "zipball_url": "https://api.github.com/repos/test/repo/zipball/4.0.0",
+          "body": "Windows x64 release"
         }
         """
 }

@@ -147,7 +147,7 @@ public struct GitHubUser: Codable, Sendable {
 }
 
 /// A GitHub release.
-public struct GitHubRelease: Codable {
+public struct GitHubRelease: Codable, Sendable {
 
     /// An asset associated with a GitHub release.
     public struct Asset: Codable, Sendable {

@@ -29,7 +29,7 @@ public struct HTTPHeaderField: Equatable, Sendable {
 
 public extension HTTPHeaderField {
     /// Resource media type.
-    enum ContentType: String, Equatable {
+    enum ContentType: String, Equatable, Sendable {
         /// application/vnd.github+json
         case github = "application/vnd.github+json"
         /// "application/json".

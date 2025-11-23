@@ -5,13 +5,16 @@
 //  Created by Mathew Gacy on 3/6/24.
 //
 
+import AsyncHTTPClient
 import Foundation
 import Logging
 import TSCBasic
 
 
 /// Coordinates the full workflow: version resolution, cache checking, downloading, and execution.
-struct EntryPoint {
+///
+/// Cache follows the pattern: `cacheDirectory/executableName/version/assetName`
+public struct EntryPoint {
     let releaseProvider: any ReleaseProvider
     let download: (URL, AbsolutePath) async throws -> Void
     let executor: Executor
@@ -33,7 +36,7 @@ struct EntryPoint {
     ///   - download: Closure that downloads from URL to path.
     ///   - fileSystem: File system abstraction for testing.
     ///   - logger: Logger for structured logging.
-    init<T: ReleaseProvider>(
+    public init<T: ReleaseProvider>(
         releaseProvider: T,
         executor: Executor,
         executableName: String,
@@ -59,7 +62,7 @@ struct EntryPoint {
     /// - Parameters:
     ///   - arguments: Command-line arguments to pass to the executable.
     ///   - workingDirectory: Directory where the executable should run.
-    func run(arguments: [String], directory workingDirectory: AbsolutePath) async throws {
+    public func run(arguments: [String], directory workingDirectory: AbsolutePath) async throws {
         let platform = try PlatformDetector.live.current()
 
         // Get the desired version; if it is `.latest`, we need to see what that version is
@@ -114,5 +117,64 @@ struct EntryPoint {
         logger.debug("Executing: \(executablePath.pathString) with arguments: \(arguments)")
         try await executor.run(executablePath: executablePath, directory: workingDirectory, arguments: arguments)
         logger.debug("Execution complete")
+    }
+}
+
+public extension EntryPoint {
+    /// Creates a new `EntryPoint` instance for a GitHub repository.
+    ///
+    /// - Parameters:
+    ///   - owner: The repository owner.
+    ///   - repo: The repository name.
+    ///   - executableName: The name of the executable to run.
+    ///   - version: The version of the executable to run.
+    /// - Returns: A configured `EntryPoint` instance.
+    static func gitHub(
+        owner: String,
+        repo: String,
+        executableName: String,
+        cacheDirectory: AbsolutePath,
+        version: ReleaseVersion = .latest
+    ) -> Self {
+        .init(
+            releaseProvider: GitHub(owner: owner, repo: repo, client: .live()),
+            executor: .live,
+            executableName: executableName,
+            version: version,
+            cacheDirectory: cacheDirectory,
+            download: { url, path in
+                // TODO:
+                let httpClient = HTTPClient(eventLoopGroupProvider: .singleton)
+
+                var clientRequest = try HTTPClient.Request(url: url, method: .GET)
+                clientRequest.headers.add([.userAgent()])
+
+                let delegate = try FileDownloadDelegate(path: path.pathString, reportProgress: { progress in
+                    if let totalBytes = progress.totalBytes {
+                        print("Total bytes: \(totalBytes)")
+                    }
+                })
+
+                do {
+                    try await withCheckedThrowingContinuation { continuation in
+                        httpClient.execute(request: clientRequest, delegate: delegate).futureResult
+                            .whenComplete { result in
+                                switch result {
+                                case .success:
+                                    continuation.resume()
+                                case .failure(let error):
+                                    continuation.resume(throwing: error)
+                                }
+                            }
+                    }
+                } catch {
+                    try await httpClient.shutdown()
+                    throw error
+                }
+                try await httpClient.shutdown()
+            },
+            fileSystem: localFileSystem,
+            logger: Logger.entryPoint
+        )
     }
 }

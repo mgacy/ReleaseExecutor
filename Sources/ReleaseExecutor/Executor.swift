@@ -16,8 +16,16 @@ import SystemPackage
 #endif
 
 /// A type that runs system processes.
-struct Executor: Sendable {
+public struct Executor: Sendable {
+    /// A closure that runs a system process.
     var run: @Sendable (AbsolutePath, AbsolutePath, [String]) async throws -> Void
+
+    /// Creates an instance.
+    ///
+    /// - Parameter run: A closure that runs a system process.
+    public init(run: @escaping @Sendable (AbsolutePath, AbsolutePath, [String]) async throws -> Void) {
+        self.run = run
+    }
 
     /// Runs a system process using the given executable path and arguments.
     ///
@@ -25,7 +33,7 @@ struct Executor: Sendable {
     ///   - executablePath: The absolute path to the executable to run.
     ///   - directory: The working directory from to run the executable.
     ///   - arguments: The arguments to pass to the executable.
-    func run(
+    public func run(
         executablePath: AbsolutePath,
         directory: AbsolutePath,
         arguments: [String]
@@ -34,7 +42,7 @@ struct Executor: Sendable {
     }
 }
 
-extension Executor {
+public extension Executor {
     static let live: Executor = {
         let logger = Logger.executor
         return .init { executablePath, directory, arguments in

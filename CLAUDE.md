@@ -38,9 +38,9 @@ swift test --filter ReleaseExecutorTests.testDownloadLatestExecutable
 
 ### Downloading & Execution
 
-**ReleaseDownloader** (`ReleaseDownloader.swift`): Manages the download of release binaries. Downloads to temporary directories organized by executable name and version. Uses AsyncHTTPClient for HTTP operations.
+**ReleaseDownloader** (`ReleaseDownloader.swift`): Manages the download of release binaries. Implements intelligent caching with structure: `cacheDirectory/executableName/version/assetName`. Checks cache before downloading, filters for executable files, and sets proper permissions. Supports multi-binary providers (e.g., Chrome for Testing with multiple executables per release). Uses AsyncHTTPClient for HTTP operations.
 
-**EntryPoint** (`EntryPoint.swift`): Generic type that coordinates the full workflow: platform detection → version resolution → asset selection → downloading → execution. Currently has two variants (`EntryPoint` and `EntryPoint2`) as the API is being refined.
+**EntryPoint** (`EntryPoint.swift`): Orchestrates the full workflow: version resolution → cache checking → downloading → execution. Uses dependency injection (download closure) for testability. Maintains separation between `cacheDirectory` (where binaries are stored) and `workingDirectory` (where executable runs).
 
 ### Networking
 
@@ -69,3 +69,30 @@ Tests are integration-style and actually download executables from GitHub. For f
 - **swift-log**: Logging framework
 - **async-http-client**: Async HTTP client built on SwiftNIO
 
+## Cache Structure
+
+Binaries are cached following the pattern: `cacheDirectory/executableName/version/assetName`
+
+This structure supports:
+- Multiple executables in the same cache
+- Multiple versions of the same executable
+- Multi-binary providers where a single release contains multiple executables
+
+Cache checking looks for executable files (using `localFileSystem.isExecutableFile()`) in the version directory, enabling downloads to be skipped on subsequent runs.
+
+## Current State
+
+Initial implementation complete:
+- **EntryPoint**: Full workflow implemented (version resolution, cache checking, download, execution)
+- **ReleaseDownloader**: Cache management working correctly with proper directory structure
+- **Tests**: Integration tests verify end-to-end workflow and cache behavior
+- **API**: Parameter naming finalized (`cacheDirectory`, separate `workingDirectory`)
+
+Remaining work:
+- Archive extraction support (currently only supports raw executable binaries)
+- Chrome for Testing provider implementation (multi-binary provider example)
+- Checksum verification
+- Download retry logic
+
+Reference code:
+- The `SwiftyTailwind/` directory contains commented-out code from a previous implementation serving as reference

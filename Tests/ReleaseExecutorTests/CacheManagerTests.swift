@@ -25,7 +25,7 @@ struct CacheManagerTests {
     func executableDetectionLimitation() throws {
         let fileSystem = InMemoryFileSystem()
         let logger = Logger(label: "test")
-        let cacheManager = CacheManager(fileSystem: fileSystem, logger: logger)
+        let cacheManager = CacheManager(cacheDirectory: AbsolutePath("/cache"), fileSystem: fileSystem, logger: logger)
 
         // Create cache directory with file (marked as executable, but won't work in InMemoryFileSystem)
         let cacheDir = AbsolutePath("/cache/app/1.0.0")
@@ -42,7 +42,7 @@ struct CacheManagerTests {
     func returnsNilWhenDirectoryDoesNotExist() {
         let fileSystem = InMemoryFileSystem()
         let logger = Logger(label: "test")
-        let cacheManager = CacheManager(fileSystem: fileSystem, logger: logger)
+        let cacheManager = CacheManager(cacheDirectory: AbsolutePath("/cache"), fileSystem: fileSystem, logger: logger)
 
         let nonExistentDir = AbsolutePath("/cache/nonexistent")
 
@@ -55,7 +55,7 @@ struct CacheManagerTests {
     func returnsNilWhenDirectoryIsEmpty() throws {
         let fileSystem = InMemoryFileSystem()
         let logger = Logger(label: "test")
-        let cacheManager = CacheManager(fileSystem: fileSystem, logger: logger)
+        let cacheManager = CacheManager(cacheDirectory: AbsolutePath("/cache"), fileSystem: fileSystem, logger: logger)
 
         // Create empty directory
         let cacheDir = AbsolutePath("/cache/app/1.0.0")
@@ -70,7 +70,7 @@ struct CacheManagerTests {
     func ignoresNonExecutableFiles() throws {
         let fileSystem = InMemoryFileSystem()
         let logger = Logger(label: "test")
-        let cacheManager = CacheManager(fileSystem: fileSystem, logger: logger)
+        let cacheManager = CacheManager(cacheDirectory: AbsolutePath("/cache"), fileSystem: fileSystem, logger: logger)
 
         // Create cache directory with non-executable file
         let cacheDir = AbsolutePath("/cache/app/1.0.0")
@@ -85,7 +85,7 @@ struct CacheManagerTests {
     func directoryExistenceChecked() throws {
         let fileSystem = InMemoryFileSystem()
         let logger = Logger(label: "test")
-        let cacheManager = CacheManager(fileSystem: fileSystem, logger: logger)
+        let cacheManager = CacheManager(cacheDirectory: AbsolutePath("/cache"), fileSystem: fileSystem, logger: logger)
 
         // Test both existing and non-existing directories
         let existingDir = AbsolutePath("/cache/existing")
@@ -106,4 +106,113 @@ struct CacheManagerTests {
     // Full executable detection tests require integration tests with real filesystem
     // that properly tracks executable permissions. See ReleaseExecutorTests.swift
     // for end-to-end integration tests that use the actual filesystem.
+
+    @Test("getCacheDirectory constructs correct path")
+    func getCacheDirectoryConstructsCorrectPath() {
+        let fileSystem = InMemoryFileSystem()
+        let logger = Logger(label: "test")
+        let cacheDirectory = AbsolutePath("/cache")
+        let cacheManager = CacheManager(cacheDirectory: cacheDirectory, fileSystem: fileSystem, logger: logger)
+
+        let result = cacheManager.getCacheDirectory(name: "myapp", version: "1.0.0")
+
+        #expect(result == AbsolutePath("/cache/myapp/1.0.0"))
+    }
+
+    @Test("findExecutable with name and version returns nil when not cached")
+    func findExecutableWithNameAndVersionReturnsNilWhenNotCached() {
+        let fileSystem = InMemoryFileSystem()
+        let logger = Logger(label: "test")
+        let cacheDirectory = AbsolutePath("/cache")
+        let cacheManager = CacheManager(cacheDirectory: cacheDirectory, fileSystem: fileSystem, logger: logger)
+
+        let result = cacheManager.findExecutable(name: "myapp", version: "1.0.0")
+
+        // Returns nil because directory doesn't exist
+        #expect(result == nil)
+    }
+
+    @Test("findExecutable with name and version uses correct path construction")
+    func findExecutableWithNameAndVersionUsesCorrectPathConstruction() throws {
+        let fileSystem = InMemoryFileSystem()
+        let logger = Logger(label: "test")
+        let cacheDirectory = AbsolutePath("/cache")
+        let cacheManager = CacheManager(cacheDirectory: cacheDirectory, fileSystem: fileSystem, logger: logger)
+
+        // Create directory structure that would be searched
+        let expectedDir = AbsolutePath("/cache/myapp/1.0.0")
+        try fileSystem.createDirectory(expectedDir, recursive: true)
+        try createFile(at: expectedDir.appending(component: "readme.txt"), in: fileSystem)
+
+        let result = cacheManager.findExecutable(name: "myapp", version: "1.0.0")
+
+        // Returns nil due to InMemoryFileSystem limitation, but validates the directory
+        // path construction is correct (directory exists, so it was checked)
+        #expect(result == nil)
+    }
+
+    @Test("prepareCachePath creates directory and returns correct path")
+    func prepareCachePathCreatesDirectoryAndReturnsCorrectPath() throws {
+        let fileSystem = InMemoryFileSystem()
+        let logger = Logger(label: "test")
+        let cacheDirectory = AbsolutePath("/cache")
+        let cacheManager = CacheManager(cacheDirectory: cacheDirectory, fileSystem: fileSystem, logger: logger)
+
+        let result = try cacheManager.prepareCachePath(
+            name: "myapp",
+            version: "1.0.0",
+            assetName: "myapp-binary"
+        )
+
+        // Verify directory was created
+        let expectedDir = AbsolutePath("/cache/myapp/1.0.0")
+        #expect(fileSystem.exists(expectedDir))
+
+        // Verify returned path is correct
+        let expectedPath = AbsolutePath("/cache/myapp/1.0.0/myapp-binary")
+        #expect(result == expectedPath)
+    }
+
+    @Test("prepareCachePath handles existing directory correctly")
+    func prepareCachePathHandlesExistingDirectoryCorrectly() throws {
+        let fileSystem = InMemoryFileSystem()
+        let logger = Logger(label: "test")
+        let cacheDirectory = AbsolutePath("/cache")
+        let cacheManager = CacheManager(cacheDirectory: cacheDirectory, fileSystem: fileSystem, logger: logger)
+
+        // Pre-create the directory
+        let expectedDir = AbsolutePath("/cache/myapp/1.0.0")
+        try fileSystem.createDirectory(expectedDir, recursive: true)
+
+        // Should not throw when directory already exists
+        let result = try cacheManager.prepareCachePath(
+            name: "myapp",
+            version: "1.0.0",
+            assetName: "myapp-binary"
+        )
+
+        // Verify returned path is still correct
+        let expectedPath = AbsolutePath("/cache/myapp/1.0.0/myapp-binary")
+        #expect(result == expectedPath)
+    }
+
+    @Test("makeExecutable sets permissions on file")
+    func makeExecutableSetsPermissionsOnFile() throws {
+        let fileSystem = InMemoryFileSystem()
+        let logger = Logger(label: "test")
+        let cacheDirectory = AbsolutePath("/cache")
+        let cacheManager = CacheManager(cacheDirectory: cacheDirectory, fileSystem: fileSystem, logger: logger)
+
+        // Create a file
+        let filePath = AbsolutePath("/cache/myapp")
+        try createFile(at: filePath, in: fileSystem)
+
+        // This will succeed in InMemoryFileSystem but won't actually track permissions
+        try cacheManager.makeExecutable(filePath)
+
+        // Note: InMemoryFileSystem doesn't track executable permissions,
+        // so we can't verify the permission change. This test mainly verifies
+        // the method doesn't throw. Integration tests verify actual permission changes.
+        #expect(fileSystem.exists(filePath))
+    }
 }

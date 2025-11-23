@@ -58,7 +58,7 @@ public struct ReleaseDownloader: Sendable {
         self.cacheDirectory = cacheDirectory
         self.releaseProvider = releaseProvider
         self.fileSystem = fileSystem
-        self.cacheManager = CacheManager(fileSystem: fileSystem, logger: logger)
+        self.cacheManager = CacheManager(cacheDirectory: cacheDirectory, fileSystem: fileSystem, logger: logger)
     }
 
     /// Returns the executable directory for the given version.

@@ -36,6 +36,7 @@ final class EntryPointIntegrationTests {
         let version = ReleaseVersion.latest
         let cacheDirectory = tempDirectory.appending(component: "ReleaseExecutorTests")
         let workingDirectory = localFileSystem.currentWorkingDirectory!
+        let logger = Logger(label: "ReleaseExecutor.EntryPointIntegrationTests")
 
         // Real download function using HTTPClient
         let download: (URL, AbsolutePath) async throws -> Void = { url, path in
@@ -72,13 +73,12 @@ final class EntryPointIntegrationTests {
 
         let entryPoint = EntryPoint(
             releaseProvider: releaseProvider,
+            cacheManager: CacheManager(cacheDirectory: cacheDirectory, fileSystem: localFileSystem, logger: logger),
             executor: executor,
             executableName: executableName,
             version: version,
-            cacheDirectory: cacheDirectory,
-            download: download,
-            fileSystem: localFileSystem,
-            logger: Logger(label: "ReleaseExecutorTests"))
+            logger: logger,
+            download: download)
 
         let arguments = ["--help"]
 
@@ -94,6 +94,7 @@ final class EntryPointIntegrationTests {
         let version = ReleaseVersion.latest
         let cacheDirectory = tempDirectory.appending(component: "ReleaseExecutorCacheTest")
         let workingDirectory = localFileSystem.currentWorkingDirectory!
+        let logger = Logger(label: "ReleaseExecutor.EntryPointIntegrationTests")
 
         // Track download count
         var downloadCount = 0
@@ -134,13 +135,12 @@ final class EntryPointIntegrationTests {
 
         let entryPoint = EntryPoint(
             releaseProvider: releaseProvider,
+            cacheManager: CacheManager(cacheDirectory: cacheDirectory, fileSystem: localFileSystem, logger: logger),
             executor: executor,
             executableName: executableName,
             version: version,
-            cacheDirectory: cacheDirectory,
-            download: download,
-            fileSystem: localFileSystem,
-            logger: Logger(label: "ReleaseExecutorTests"))
+            logger: logger,
+            download: download)
 
         let arguments = ["--help"]
 

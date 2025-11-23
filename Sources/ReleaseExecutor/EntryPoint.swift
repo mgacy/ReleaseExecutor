@@ -16,45 +16,39 @@ import TSCBasic
 /// Cache follows the pattern: `cacheDirectory/executableName/version/assetName`
 public struct EntryPoint {
     let releaseProvider: any ReleaseProvider
-    let download: (URL, AbsolutePath) async throws -> Void
+    let cacheManager: CacheManager
     let executor: Executor
     let executableName: String
     let version: ReleaseVersion
-    let cacheDirectory: AbsolutePath
-    let fileSystem: FileSystem
     let logger: Logger
-    let cacheManager: CacheManager
+    let download: (URL, AbsolutePath) async throws -> Void
 
     /// Creates a new EntryPoint.
     ///
     /// - Parameters:
     ///   - releaseProvider: Provides release information (e.g., GitHub, Chrome for Testing).
+    ///   - cacheManager: Manages cache operations for downloaded executables.
     ///   - executor: Executes the downloaded binary.
     ///   - executableName: Name for cache isolation (e.g., "turndown", "chrome", "chromedriver").
     ///   - version: Which version to run (`.latest` or `.exact("1.0.0")`).
-    ///   - cacheDirectory: Where to cache downloaded binaries.
-    ///   - download: Closure that downloads from URL to path.
-    ///   - fileSystem: File system abstraction for testing.
     ///   - logger: Logger for structured logging.
-    public init<T: ReleaseProvider>(
+    ///   - download: Closure that downloads from URL to path.
+    init<T: ReleaseProvider>(
         releaseProvider: T,
+        cacheManager: CacheManager,
         executor: Executor,
         executableName: String,
         version: ReleaseVersion,
-        cacheDirectory: AbsolutePath,
+        logger: Logger,
         download: @escaping (URL, AbsolutePath) async throws -> Void,
-        fileSystem: FileSystem,
-        logger: Logger
     ) {
         self.releaseProvider = releaseProvider
-        self.download = download
+        self.cacheManager = cacheManager
         self.executor = executor
         self.executableName = executableName
         self.version = version
-        self.cacheDirectory = cacheDirectory
-        self.fileSystem = fileSystem
         self.logger = logger
-        self.cacheManager = CacheManager(fileSystem: fileSystem, logger: logger)
+        self.download = download
     }
 
     /// Runs the executable with the given arguments.
@@ -77,37 +71,26 @@ public struct EntryPoint {
 
         logger.info("Version: \(versionString)")
 
-        // Check if we have already downloaded the executable
-        let cacheDir = cacheDirectory.appending(components: [executableName, versionString])
-        let cachedExecutablePath = cacheManager.findExecutable(in: cacheDir)
-
         // Download if not cached
         let executablePath: AbsolutePath
-        if let cached = cachedExecutablePath {
+        if let cached = cacheManager.findExecutable(name: executableName, version: versionString) {
             executablePath = cached
         } else {
             logger.info("Downloading executable...")
-            // Get asset information from release provider
             let asset = try await releaseProvider.asset(platform, version: version)
             logger.debug("Asset: \(asset.name) from version \(asset.version)")
 
-            // Construct cache path
-            let cachePath = cacheDir.appending(component: asset.name)
+            let cachePath = try cacheManager.prepareCachePath(
+                name: executableName,
+                version: versionString,
+                assetName: asset.name
+            )
             logger.debug("Will download to: \(cachePath.pathString)")
 
-            // Create parent directory if needed
-            if !fileSystem.exists(cacheDir) {
-                logger.debug("Creating cache directory: \(cacheDir.pathString)")
-                try fileSystem.createDirectory(cacheDir, recursive: true)
-            }
-
-            // Download the binary
             logger.info("Downloading from \(asset.url)...")
             try await download(asset.url, cachePath)
 
-            // Set executable permissions
-            logger.debug("Setting executable permissions...")
-            try fileSystem.chmod(.executable, path: cachePath)
+            try cacheManager.makeExecutable(cachePath)
 
             executablePath = cachePath
             logger.info("Download complete: \(executablePath.pathString)")
@@ -134,14 +117,20 @@ public extension EntryPoint {
         repo: String,
         executableName: String,
         cacheDirectory: AbsolutePath,
-        version: ReleaseVersion = .latest
+        version: ReleaseVersion = .latest,
+        executor: Executor = .live,
     ) -> Self {
         .init(
             releaseProvider: GitHub(owner: owner, repo: repo, client: .live()),
-            executor: .live,
+            cacheManager: CacheManager(
+                cacheDirectory: cacheDirectory,
+                fileSystem: localFileSystem,
+                logger: .cacheManager
+            ),
+            executor: executor,
             executableName: executableName,
             version: version,
-            cacheDirectory: cacheDirectory,
+            logger: .entryPoint,
             download: { url, path in
                 // TODO:
                 let httpClient = HTTPClient(eventLoopGroupProvider: .singleton)
@@ -172,9 +161,7 @@ public extension EntryPoint {
                     throw error
                 }
                 try await httpClient.shutdown()
-            },
-            fileSystem: localFileSystem,
-            logger: Logger.entryPoint
+            }
         )
     }
 }

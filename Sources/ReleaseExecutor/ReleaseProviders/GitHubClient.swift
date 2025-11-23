@@ -52,7 +52,7 @@ extension GitHubClient {
         let networking = Networking.live(
             decoder: decoder,
             errorProvider: { _, status in
-                "Unexpected status from Github: \(status)"
+                ReleaseExecutorError.networkError(message: "Unexpected status from Github: \(status)", underlying: nil)
             }
         )
 

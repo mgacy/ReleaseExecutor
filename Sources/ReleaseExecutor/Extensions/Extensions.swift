@@ -76,9 +76,3 @@ public extension StringProtocol {
             .contains(compareString)
     }
 }
-
-extension String: @retroactive Error {}
-extension String: @retroactive LocalizedError {
-    public var errorDescription: String? { self }
-    public var failureReason: String? { self }
-}

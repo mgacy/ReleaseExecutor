@@ -46,7 +46,7 @@ public extension Networking {
     static func live(
         decoder: JSONDecoder = .init(),
         timeout: TimeAmount = .seconds(30),
-        errorProvider: @escaping @Sendable (ByteBuffer, HTTPResponseStatus) -> Error = { _, _ in "Error" }
+        errorProvider: @escaping @Sendable (ByteBuffer, HTTPResponseStatus) -> Error = { _, _ in ReleaseExecutorError.networkError(message: "Network request failed", underlying: nil) }
     ) -> Self {
         .init(
             decoder: decoder,

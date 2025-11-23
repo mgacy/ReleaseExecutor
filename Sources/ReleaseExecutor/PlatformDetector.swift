@@ -33,7 +33,7 @@ public extension PlatformDetector {
             let result = try process.waitUntilExit()
             let output = try result.utf8Output().spm_chomp()
             guard let architecture = Platform.CPUArchitecture(rawValue: output) else {
-                throw "Unable to determine CPU architecture"
+                throw ReleaseExecutorError.unknownArchitecture(output)
             }
 
             return Platform(os: os, architecture: architecture)

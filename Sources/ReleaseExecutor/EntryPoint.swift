@@ -120,7 +120,8 @@ public extension EntryPoint {
         version: ReleaseVersion = .latest,
         executor: Executor = .live,
     ) -> Self {
-        .init(
+        let logger = Logger.entryPoint
+        return .init(
             releaseProvider: GitHub(owner: owner, repo: repo, client: .live()),
             cacheManager: CacheManager(
                 cacheDirectory: cacheDirectory,
@@ -130,9 +131,8 @@ public extension EntryPoint {
             executor: executor,
             executableName: executableName,
             version: version,
-            logger: .entryPoint,
+            logger: logger,
             download: { url, path in
-                // TODO:
                 let httpClient = HTTPClient(eventLoopGroupProvider: .singleton)
 
                 var clientRequest = try HTTPClient.Request(url: url, method: .GET)
@@ -144,6 +144,7 @@ public extension EntryPoint {
                     }
                 })
 
+                logger.debug("Starting download...")
                 do {
                     try await withCheckedThrowingContinuation { continuation in
                         httpClient.execute(request: clientRequest, delegate: delegate).futureResult

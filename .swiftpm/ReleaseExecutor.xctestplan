@@ -1,0 +1,24 @@
+{
+  "configurations" : [
+    {
+      "id" : "AA280FC0-C34E-4B28-A3C6-BCEA026FAE66",
+      "name" : "Test Scheme Action",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "performanceAntipatternCheckerEnabled" : true
+  },
+  "testTargets" : [
+    {
+      "target" : {
+        "containerPath" : "container:",
+        "identifier" : "ReleaseExecutorTests",
+        "name" : "ReleaseExecutorTests"
+      }
+    }
+  ],
+  "version" : 1
+}

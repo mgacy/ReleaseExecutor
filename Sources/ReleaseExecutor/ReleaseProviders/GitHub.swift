@@ -34,15 +34,14 @@ public struct GitHub: ReleaseProvider, Sendable {
             matchingRelease = try await client.latestRelease(owner, repo)
         case .exact(let version):
             guard let release = try await release(version: version) else {
-                throw "Unable to find release: \(version)"
+                throw ReleaseExecutorError.assetNotFound(platform: platform, version: version)
             }
             matchingRelease = release
         }
 
         // Find matching platform
         guard let asset = try matchingRelease.assets.platform(platform) else {
-            let assets = matchingRelease.assets.map { $0.name }
-            throw "Unable to find specified architecture: \(platform.architecture.rawValue). Found: \(assets)"
+            throw ReleaseExecutorError.assetNotFound(platform: platform, version: matchingRelease.tagName)
         }
 
         return ReleaseAsset(

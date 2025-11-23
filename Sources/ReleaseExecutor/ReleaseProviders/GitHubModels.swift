@@ -409,7 +409,7 @@ extension Array where Element == GitHubRelease.Asset {
         }
         if matches.count > 1 {
             let candidates = matches.map { $0.name }
-            throw "Found multiple binary candidates: \(candidates)"
+            throw ReleaseExecutorError.multipleAssetCandidates(candidates)
         }
         return matches.first
     }

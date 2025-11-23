@@ -7,13 +7,8 @@
 
 @testable import ReleaseExecutor
 import Foundation
-import XCTest
+import Testing
 
-final class ReleaseDownloaderTests: XCTestCase {
-    func testExample() throws {
-//        let sut = ReleaseDownloader(
-//            logger: .mock,
-//            github: <#GitHub#>,
-//            name: "")
-    }
+struct ReleaseDownloaderTests {
+    // ...
 }

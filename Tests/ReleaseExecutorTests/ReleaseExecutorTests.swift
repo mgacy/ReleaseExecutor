@@ -7,60 +7,34 @@
 
 @testable import ReleaseExecutor
 import AsyncHTTPClient
+import Foundation
 import Logging
 import TSCBasic
-import XCTest
+import Testing
 
-final class ReleaseExecutorTests: XCTestCase {
+@Suite("EntryPoint Integration Tests")
+final class EntryPointIntegrationTests {
     let owner = "mgacy"
     let repo = "TurndownCLI"
+    let tempDirectory: AbsolutePath
 
-    // This was using SwiftTailwind's `ArchitectureDetector`
-    // func testArchitectureDetection() {
-    //     let sut = ArchitectureDetector()
-    //     let actual = sut.architecture()
-    //     XCTAssertEqual(actual, .arm64)
-    // }
+    init() throws {
+        let baseTemp = try localFileSystem.tempDirectory
+        tempDirectory = baseTemp.appending(component: UUID().uuidString)
+        try localFileSystem.createDirectory(tempDirectory, recursive: true)
+    }
 
-    // NOTE: These tests use an old ReleaseDownloader API that no longer exists.
-    // The current API requires: init(logger:name:cacheDirectory:releaseProvider:)
-    // and download(version:to:) method signature.
-    // TODO: Update these tests to use the current API or remove them.
+    deinit {
+        try? localFileSystem.removeFileTree(tempDirectory)
+    }
 
-//    func testDownloadLatestExecutable() async throws {
-//        let github = GitHub.live(owner: owner, repo: repo)
-//        let downloader = ReleaseDownloader(logger: .downloader, github: github, name: "Test1")
-//        let executablePath = try await downloader.download(owner: owner, repo: repo, version: .latest)
-//        print("executablePath: \(executablePath)\n")
-//
-//        let executor = Executor()
-//        let directory = localFileSystem.currentWorkingDirectory!
-//
-//        print("\nRunning executor...")
-//        try await executor.run(executablePath: executablePath, directory: directory, arguments: ["--help"])
-//    }
-//
-//    func testDownloadExactExecutable() async throws {
-//        let github = GitHub.live(owner: owner, repo: repo)
-//        let downloader = ReleaseDownloader(logger: .downloader, github: github, name: "Test2")
-//        let executablePath = try await downloader.download(owner: owner, repo: repo, version: .exact("0.1.6"))
-//        print("executablePath: \(executablePath)\n")
-//
-//        let executor = Executor()
-//        let directory = localFileSystem.currentWorkingDirectory!
-//
-//        print("\nRunning executor...")
-//        try await executor.run(executablePath: executablePath, directory: directory, arguments: ["--help"])
-//    }
-}
-
-extension ReleaseExecutorTests {
-    func testGitHubEntryPoint() async throws {
+    @Test("EntryPoint downloads and executes GitHub release")
+    func gitHubEntryPoint() async throws {
         let releaseProvider = GitHub.live(owner: owner, repo: repo)
         let executor = Executor()
         let executableName = "turndown"
         let version = ReleaseVersion.latest
-        let cacheDirectory = try localFileSystem.tempDirectory.appending(component: "ReleaseExecutorTests")
+        let cacheDirectory = tempDirectory.appending(component: "ReleaseExecutorTests")
         let workingDirectory = localFileSystem.currentWorkingDirectory!
 
         // Real download function using HTTPClient
@@ -111,12 +85,13 @@ extension ReleaseExecutorTests {
         try await entryPoint.run(arguments: arguments, directory: workingDirectory)
     }
 
-    func testGitHubEntryPointCacheHit() async throws {
+    @Test("EntryPoint uses cache on subsequent runs")
+    func gitHubEntryPointCacheHit() async throws {
         let releaseProvider = GitHub.live(owner: owner, repo: repo)
         let executor = Executor()
         let executableName = "turndown"
         let version = ReleaseVersion.latest
-        let cacheDirectory = try localFileSystem.tempDirectory.appending(component: "ReleaseExecutorCacheTest")
+        let cacheDirectory = tempDirectory.appending(component: "ReleaseExecutorCacheTest")
         let workingDirectory = localFileSystem.currentWorkingDirectory!
 
         // Track download count
@@ -171,16 +146,16 @@ extension ReleaseExecutorTests {
         // First run: should download
         print("\n=== First run (should download) ===")
         try await entryPoint.run(arguments: arguments, directory: workingDirectory)
-        XCTAssertEqual(downloadCount, 1, "First run should trigger download")
+        #expect(downloadCount == 1, "First run should trigger download")
 
         // Verify cache exists
         let versionString = try await releaseProvider.latest()
         let cacheDir = cacheDirectory.appending(components: [executableName, versionString])
-        XCTAssertTrue(localFileSystem.exists(cacheDir), "Cache directory should exist after first run")
+        #expect(localFileSystem.exists(cacheDir), "Cache directory should exist after first run")
 
         // Second run: should use cache
         print("\n=== Second run (should use cache) ===")
         try await entryPoint.run(arguments: arguments, directory: workingDirectory)
-        XCTAssertEqual(downloadCount, 1, "Second run should NOT trigger download (cache hit)")
+        #expect(downloadCount == 1, "Second run should NOT trigger download (cache hit)")
     }
 }

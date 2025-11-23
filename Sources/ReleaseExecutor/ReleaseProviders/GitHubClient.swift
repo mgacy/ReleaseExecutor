@@ -70,7 +70,7 @@ extension GitHubClient {
                     URLQueryItem(name: "page", value: "\(page)")
                 ]
                 guard let url = components?.url else {
-                    throw "Invalid URL"
+                    throw ReleaseExecutorError.invalidURL(components?.string ?? "unknown")
                 }
 
                 let request = HTTPClientRequest(url: url, headers: .accept(.github), .userAgent(Constants.userAgent))

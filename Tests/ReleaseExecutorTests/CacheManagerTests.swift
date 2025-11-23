@@ -25,10 +25,10 @@ struct CacheManagerTests {
     func executableDetectionLimitation() throws {
         let fileSystem = InMemoryFileSystem()
         let logger = Logger(label: "test")
-        let cacheManager = CacheManager(cacheDirectory: try AbsolutePath(validating:"/cache"), fileSystem: fileSystem, logger: logger)
+        let cacheManager = CacheManager(cacheDirectory: try AbsolutePath(validating: "/cache"), fileSystem: fileSystem, logger: logger)
 
         // Create cache directory with file (marked as executable, but won't work in InMemoryFileSystem)
-        let cacheDir = try AbsolutePath(validating:"/cache/app/1.0.0")
+        let cacheDir = try AbsolutePath(validating: "/cache/app/1.0.0")
         try createExecutableFile(at: cacheDir.appending(component: "myapp"), in: fileSystem)
 
         let found = cacheManager.findExecutable(in: cacheDir)
@@ -42,9 +42,9 @@ struct CacheManagerTests {
     func returnsNilWhenDirectoryDoesNotExist() throws {
         let fileSystem = InMemoryFileSystem()
         let logger = Logger(label: "test")
-        let cacheManager = CacheManager(cacheDirectory: try AbsolutePath(validating:"/cache"), fileSystem: fileSystem, logger: logger)
+        let cacheManager = CacheManager(cacheDirectory: try AbsolutePath(validating: "/cache"), fileSystem: fileSystem, logger: logger)
 
-        let nonExistentDir = try AbsolutePath(validating:"/cache/nonexistent")
+        let nonExistentDir = try AbsolutePath(validating: "/cache/nonexistent")
 
         let found = cacheManager.findExecutable(in: nonExistentDir)
 
@@ -55,10 +55,10 @@ struct CacheManagerTests {
     func returnsNilWhenDirectoryIsEmpty() throws {
         let fileSystem = InMemoryFileSystem()
         let logger = Logger(label: "test")
-        let cacheManager = CacheManager(cacheDirectory: try AbsolutePath(validating:"/cache"), fileSystem: fileSystem, logger: logger)
+        let cacheManager = CacheManager(cacheDirectory: try AbsolutePath(validating: "/cache"), fileSystem: fileSystem, logger: logger)
 
         // Create empty directory
-        let cacheDir = try AbsolutePath(validating:"/cache/app/1.0.0")
+        let cacheDir = try AbsolutePath(validating: "/cache/app/1.0.0")
         try fileSystem.createDirectory(cacheDir, recursive: true)
 
         let found = cacheManager.findExecutable(in: cacheDir)
@@ -70,10 +70,10 @@ struct CacheManagerTests {
     func ignoresNonExecutableFiles() throws {
         let fileSystem = InMemoryFileSystem()
         let logger = Logger(label: "test")
-        let cacheManager = CacheManager(cacheDirectory: try AbsolutePath(validating:"/cache"), fileSystem: fileSystem, logger: logger)
+        let cacheManager = CacheManager(cacheDirectory: try AbsolutePath(validating: "/cache"), fileSystem: fileSystem, logger: logger)
 
         // Create cache directory with non-executable file
-        let cacheDir = try AbsolutePath(validating:"/cache/app/1.0.0")
+        let cacheDir = try AbsolutePath(validating: "/cache/app/1.0.0")
         try createFile(at: cacheDir.appending(component: "readme.txt"), in: fileSystem)
 
         let found = cacheManager.findExecutable(in: cacheDir)
@@ -85,14 +85,14 @@ struct CacheManagerTests {
     func directoryExistenceChecked() throws {
         let fileSystem = InMemoryFileSystem()
         let logger = Logger(label: "test")
-        let cacheManager = CacheManager(cacheDirectory: try AbsolutePath(validating:"/cache"), fileSystem: fileSystem, logger: logger)
+        let cacheManager = CacheManager(cacheDirectory: try AbsolutePath(validating: "/cache"), fileSystem: fileSystem, logger: logger)
 
         // Test both existing and non-existing directories
-        let existingDir = try AbsolutePath(validating:"/cache/existing")
+        let existingDir = try AbsolutePath(validating: "/cache/existing")
         try fileSystem.createDirectory(existingDir, recursive: true)
         try createFile(at: existingDir.appending(component: "file.txt"), in: fileSystem)
 
-        let nonExistingDir = try AbsolutePath(validating:"/cache/nonexisting")
+        let nonExistingDir = try AbsolutePath(validating: "/cache/nonexisting")
 
         // Existing directory should be checked (returns nil due to no executables)
         let foundInExisting = cacheManager.findExecutable(in: existingDir)
@@ -111,12 +111,12 @@ struct CacheManagerTests {
     func getCacheDirectoryConstructsCorrectPath() throws {
         let fileSystem = InMemoryFileSystem()
         let logger = Logger(label: "test")
-        let cacheDirectory = try AbsolutePath(validating:"/cache")
+        let cacheDirectory = try AbsolutePath(validating: "/cache")
         let cacheManager = CacheManager(cacheDirectory: cacheDirectory, fileSystem: fileSystem, logger: logger)
 
         let result = cacheManager.getCacheDirectory(name: "myapp", version: "1.0.0")
 
-        let expected = try AbsolutePath(validating:"/cache/myapp/1.0.0")
+        let expected = try AbsolutePath(validating: "/cache/myapp/1.0.0")
         #expect(result == expected)
     }
 
@@ -124,7 +124,7 @@ struct CacheManagerTests {
     func findExecutableWithNameAndVersionReturnsNilWhenNotCached() throws {
         let fileSystem = InMemoryFileSystem()
         let logger = Logger(label: "test")
-        let cacheDirectory = try AbsolutePath(validating:"/cache")
+        let cacheDirectory = try AbsolutePath(validating: "/cache")
         let cacheManager = CacheManager(cacheDirectory: cacheDirectory, fileSystem: fileSystem, logger: logger)
 
         let result = cacheManager.findExecutable(name: "myapp", version: "1.0.0")
@@ -137,11 +137,11 @@ struct CacheManagerTests {
     func findExecutableWithNameAndVersionUsesCorrectPathConstruction() throws {
         let fileSystem = InMemoryFileSystem()
         let logger = Logger(label: "test")
-        let cacheDirectory = try AbsolutePath(validating:"/cache")
+        let cacheDirectory = try AbsolutePath(validating: "/cache")
         let cacheManager = CacheManager(cacheDirectory: cacheDirectory, fileSystem: fileSystem, logger: logger)
 
         // Create directory structure that would be searched
-        let expectedDir = try AbsolutePath(validating:"/cache/myapp/1.0.0")
+        let expectedDir = try AbsolutePath(validating: "/cache/myapp/1.0.0")
         try fileSystem.createDirectory(expectedDir, recursive: true)
         try createFile(at: expectedDir.appending(component: "readme.txt"), in: fileSystem)
 
@@ -156,7 +156,7 @@ struct CacheManagerTests {
     func prepareCachePathCreatesDirectoryAndReturnsCorrectPath() throws {
         let fileSystem = InMemoryFileSystem()
         let logger = Logger(label: "test")
-        let cacheDirectory = try AbsolutePath(validating:"/cache")
+        let cacheDirectory = try AbsolutePath(validating: "/cache")
         let cacheManager = CacheManager(cacheDirectory: cacheDirectory, fileSystem: fileSystem, logger: logger)
 
         let result = try cacheManager.prepareCachePath(
@@ -166,11 +166,11 @@ struct CacheManagerTests {
         )
 
         // Verify directory was created
-        let expectedDir = try AbsolutePath(validating:"/cache/myapp/1.0.0")
+        let expectedDir = try AbsolutePath(validating: "/cache/myapp/1.0.0")
         #expect(fileSystem.exists(expectedDir))
 
         // Verify returned path is correct
-        let expectedPath = try AbsolutePath(validating:"/cache/myapp/1.0.0/myapp-binary")
+        let expectedPath = try AbsolutePath(validating: "/cache/myapp/1.0.0/myapp-binary")
         #expect(result == expectedPath)
     }
 
@@ -178,11 +178,11 @@ struct CacheManagerTests {
     func prepareCachePathHandlesExistingDirectoryCorrectly() throws {
         let fileSystem = InMemoryFileSystem()
         let logger = Logger(label: "test")
-        let cacheDirectory = try AbsolutePath(validating:"/cache")
+        let cacheDirectory = try AbsolutePath(validating: "/cache")
         let cacheManager = CacheManager(cacheDirectory: cacheDirectory, fileSystem: fileSystem, logger: logger)
 
         // Pre-create the directory
-        let expectedDir = try AbsolutePath(validating:"/cache/myapp/1.0.0")
+        let expectedDir = try AbsolutePath(validating: "/cache/myapp/1.0.0")
         try fileSystem.createDirectory(expectedDir, recursive: true)
 
         // Should not throw when directory already exists
@@ -193,7 +193,7 @@ struct CacheManagerTests {
         )
 
         // Verify returned path is still correct
-        let expectedPath = try AbsolutePath(validating:"/cache/myapp/1.0.0/myapp-binary")
+        let expectedPath = try AbsolutePath(validating: "/cache/myapp/1.0.0/myapp-binary")
         #expect(result == expectedPath)
     }
 
@@ -201,11 +201,11 @@ struct CacheManagerTests {
     func makeExecutableSetsPermissionsOnFile() throws {
         let fileSystem = InMemoryFileSystem()
         let logger = Logger(label: "test")
-        let cacheDirectory = try AbsolutePath(validating:"/cache")
+        let cacheDirectory = try AbsolutePath(validating: "/cache")
         let cacheManager = CacheManager(cacheDirectory: cacheDirectory, fileSystem: fileSystem, logger: logger)
 
         // Create a file
-        let filePath = try AbsolutePath(validating:"/cache/myapp")
+        let filePath = try AbsolutePath(validating: "/cache/myapp")
         try createFile(at: filePath, in: fileSystem)
 
         // This will succeed in InMemoryFileSystem but won't actually track permissions

@@ -8,7 +8,7 @@
 import Foundation
 
 extension Optional {
-    /// Convienence method to `throw` if an optional type has a `nil` value.
+    /// Convenience method to `throw` if an optional type has a `nil` value.
     ///
     /// - Parameter error: The error to throw.
     /// - Returns: The unwrapped value.

@@ -93,17 +93,15 @@ struct GitHubAssetArrayTests {
         #expect(asset?.name == "turndown-cli-macos-arm64")
     }
 
-    @Test("Platform filter for macOS x64 with naming mismatch")
+    @Test("Platform filter for macOS x64")
     func platformMacOSX64() throws {
         let release = Mock.latestGitHubRelease
         let platform = Platform.macOSX64
 
-        // Asset name uses "x64" but platform architecture rawValue is "x86_64"
-        // This demonstrates the naming mismatch that can occur in real releases
         let asset = try release.assets.platform(platform)
 
-        // Should not find a match because "x64" != "x86_64"
-        #expect(asset == nil)
+        #expect(asset != nil)
+        #expect(asset?.name == "turndown-cli-macos-x64")
     }
 
     @Test("Platform filter for Linux arm64")
@@ -117,16 +115,15 @@ struct GitHubAssetArrayTests {
         #expect(asset?.name == "turndown-cli-linux-arm64")
     }
 
-    @Test("Platform filter for Windows x64 with naming mismatch")
+    @Test("Platform filter for Windows x64")
     func platformWindowsX64() throws {
         let release = Mock.gitHubWindowsRelease
         let platform = Platform.windowsX64
 
-        // Asset name uses "x64" but platform architecture rawValue is "x86_64"
         let asset = try release.assets.platform(platform)
 
-        // Should not find a match because "x64" != "x86_64"
-        #expect(asset == nil)
+        #expect(asset != nil)
+        #expect(asset?.name == "app-windows-x64.exe")
     }
 
     @Test("Platform filter is case insensitive")

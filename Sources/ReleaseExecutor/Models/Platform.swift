@@ -46,3 +46,14 @@ public struct Platform: Equatable, Sendable {
         self.os = os
     }
 }
+
+public extension Platform.CPUArchitecture {
+    /// All name variants that identify this architecture in asset names.
+    var nameVariants: [String] {
+        switch self {
+        case .arm64: ["arm64", "aarch64"]
+        case .armv7: ["armv7", "arm32"]
+        case .x86_64: ["x86_64", "x64", "amd64"]
+        }
+    }
+}

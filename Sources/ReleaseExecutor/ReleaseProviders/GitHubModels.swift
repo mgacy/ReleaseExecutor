@@ -403,9 +403,20 @@ extension Array where Element == GitHubRelease {
 
 extension Array where Element == GitHubRelease.Asset {
     func platform(_ platform: Platform) throws -> GitHubRelease.Asset? {
-        let matches = filter {
-            $0.name.caseInsensitiveContains("-" + platform.os.rawValue)
-            && $0.name.caseInsensitiveContains(platform.architecture.rawValue)
+        let matches = filter { asset in
+            let name = asset.name.lowercased()
+            let os = platform.os.rawValue.lowercased()
+
+            // OS requires delimiter prefix
+            let osMatches = name.contains("-" + os) || name.contains("_" + os)
+
+            // Architecture requires delimiter prefix (prevents false positives)
+            let archMatches = platform.architecture.nameVariants.contains { variant in
+                name.contains("-" + variant.lowercased())
+                || name.contains("_" + variant.lowercased())
+            }
+
+            return osMatches && archMatches
         }
         if matches.count > 1 {
             let candidates = matches.map { $0.name }

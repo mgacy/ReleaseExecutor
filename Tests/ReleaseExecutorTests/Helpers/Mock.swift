@@ -10,7 +10,11 @@ import ReleaseExecutor
 
 enum Mock {
     static var githubReleases: [GitHubRelease] {
-        decode([GitHubRelease].self, from: githHubReleasesJSON)
+        decode([GitHubRelease].self, from: gitHubReleasesJSON)
+    }
+
+    static var githubUser: GitHubUser {
+        decode(GitHubUser.self, from: gitHubUserJSON)
     }
 
     static var latestGitHubRelease: GitHubRelease {
@@ -40,6 +44,26 @@ enum Mock {
     }
 }
 
+extension Mock {
+    static func gitHubReleaseAsset(named name: String) -> GitHubRelease.Asset {
+        GitHubRelease.Asset(
+            url: "https://example.com",
+            id: 1,
+            nodeID: "test",
+            name: name,
+            label: "",
+            uploader: Mock.githubUser,
+            contentType: "application/octet-stream",
+            state: "uploaded",
+            size: 1000,
+            downloadCount: 0,
+            createdAt: Date(),
+            updatedAt: Date(),
+            browserDownloadURL: "https://example.com/download"
+        )
+    }
+}
+
 // swiftlint:disable file_length
 private extension Mock {
     static let decoder: JSONDecoder = {
@@ -53,7 +77,7 @@ private extension Mock {
         try! decoder.decode(type, from: jsonString.data(using: .utf8)!)
     }
 
-    static let githHubReleasesJSON = """
+    static let gitHubReleasesJSON = """
         [
           {
             "url": "https://api.github.com/repos/mgacy/TurndownCLI/releases/201856491",
@@ -494,6 +518,29 @@ private extension Mock {
             "body": ""
           }
         ]
+        """
+
+    static let gitHubUserJSON = """
+        {
+          "login": "test",
+          "id": 1,
+          "node_id": "test",
+          "avatar_url": "https://example.com",
+          "gravatar_id": "",
+          "url": "https://example.com",
+          "html_url": "https://example.com",
+          "followers_url": "https://example.com",
+          "following_url": "https://example.com",
+          "gists_url": "https://example.com",
+          "starred_url": "https://example.com",
+          "subscriptions_url": "https://example.com",
+          "organizations_url": "https://example.com",
+          "repos_url": "https://example.com",
+          "events_url": "https://example.com",
+          "received_events_url": "https://example.com",
+          "type": "User",
+          "site_admin": false
+        }
         """
 
     static let latestGitHubReleaseJSON = """

@@ -57,11 +57,7 @@ public extension JSONDecoder {
     ///   - type: The type of the value to decode from the supplied buffer.
     ///   - buffer: A ByteBuffer containing the JSON data to decode.
     func decode<T: Decodable>(_ type: T.Type, from buffer: ByteBuffer) throws -> T {
-        guard let data = buffer.getData(at: buffer.readerIndex, length: buffer.readableBytes) else {
-            throw DecodingError.dataCorrupted(
-                .init(codingPath: [], debugDescription: "Failed to read data from ByteBuffer")
-            )
-        }
+        let data = Data(buffer.readableBytesView)
         return try decode(type, from: data)
     }
 }
